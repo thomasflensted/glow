@@ -3,7 +3,7 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(HomeStore.self) private var store
-    @State private var expandedRooms: Set<String> = []
+    @State private var openRoomID: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -11,14 +11,6 @@ struct ContentView: View {
                 Text("Glow")
                     .font(.title3.weight(.semibold))
                 Spacer()
-                if store.phase == .ready, !expandedRooms.isEmpty {
-                    Button("Collapse All", systemImage: "rectangle.compress.vertical") {
-                        withAnimation(.snappy(duration: 0.2)) { expandedRooms.removeAll() }
-                    }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
-                    .help("Collapse All")
-                }
                 if store.phase == .ready {
                     Toggle("All lights", isOn: Binding(
                         get: { store.home.anyLightOn },
@@ -43,7 +35,7 @@ struct ContentView: View {
                     .controlSize(.small)
                     .padding(40)
             case .ready:
-                HomeView(expandedRooms: $expandedRooms)
+                HomeView(openRoomID: $openRoomID)
             case .unreachable(let reason):
                 UnreachableView(reason: reason)
             }
