@@ -8,8 +8,9 @@ SIGN_ID ?= $(or $(shell security find-identity -v -p codesigning | awk 'NR==1 &&
 app:
 	swift build -c release
 	rm -rf $(APP)
-	mkdir -p $(APP)/Contents/MacOS
+	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources
 	cp .build/release/Glow $(APP)/Contents/MacOS/Glow
+	cp Icon/Glow.icns $(APP)/Contents/Resources/Glow.icns
 	cp Resources/Info.plist $(APP)/Contents/Info.plist
 	codesign --force --sign "$(SIGN_ID)" $(APP)
 

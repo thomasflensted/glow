@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glow</title>
+  <meta name="description" content="A fast menu bar app for Philips Hue.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://thomasflensted.github.io/glow/">
+  <meta property="og:title" content="Glow">
+  <meta property="og:description" content="A fast menu bar app for Philips Hue.">
+  <meta property="og:image" content="https://thomasflensted.github.io/glow/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Glow's app icon: a glowing light bulb in warm yellow, pink and blue on a dark purple background">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <img src="icon.png" alt="" width="96" height="96">
+      <h1>Glow</h1>
+      <p>A fast menu bar app for Philips Hue. Click the bulb in your menu bar and set every room in your home without picking up your phone.</p>
+    </header>
+
+    <section class="features">
+      <article>
+        <span>01</span>
+        <h2>Every room at a glance</h2>
+        <p>Your rooms sit in a grid, each showing the color its lights are shining right now.</p>
+      </article>
+      <article>
+        <span>02</span>
+        <h2>Brightness and color</h2>
+        <p>Open a room to switch it on or off, dim it, or slide from warm white to cool white and on through every color.</p>
+      </article>
+      <article>
+        <span>03</span>
+        <h2>Single lights</h2>
+        <p>Unfold a room's lights to set each one on its own.</p>
+      </article>
+      <article>
+        <span>04</span>
+        <h2>Everything off</h2>
+        <p>One switch turns every light in your home off, or back on.</p>
+      </article>
+      <article>
+        <span>05</span>
+        <h2>Always up to date</h2>
+        <p>Lights changed from the Hue app, a wall switch or a schedule show up in Glow the moment they change.</p>
+      </article>
+      <article>
+        <span>06</span>
+        <h2>Out of the way</h2>
+        <p>Glow lives in the menu bar. Press <kbd>Esc</kbd> or click anywhere else to close it.</p>
+      </article>
+      <article>
+        <span>07</span>
+        <h2>Pairs in seconds</h2>
+        <p>Glow finds your Hue Bridge on its own. Press the button on the bridge and you're connected.</p>
+      </article>
+      <article>
+        <span>08</span>
+        <h2>Stays at home</h2>
+        <p>Glow talks straight to your bridge over your own network. No account, no cloud.</p>
+      </article>
+      <article>
+        <span>09</span>
+        <h2>Open at login</h2>
+        <p>Turn it on from the <code>···</code> menu and Glow is in your menu bar whenever your Mac is.</p>
+      </article>
+    </section>
+
+    <section class="install" id="install">
+      <h2>Install</h2>
+      <p>Glow needs macOS 26 or later and a Philips Hue Bridge on the same network as your Mac.</p>
+      <a class="button" href="https://github.com/thomasflensted/glow">Get Glow on GitHub</a>
+
+      <h3>1. Build it</h3>
+      <p>With Xcode installed, open Terminal and run <code>git clone https://github.com/thomasflensted/glow.git</code>, then <code>cd glow</code> and <code>make install</code>. Glow lands in your Applications folder and opens.</p>
+
+      <h3>2. Allow local network access</h3>
+      <p>macOS asks whether Glow may find devices on your local network. Click Allow, so it can reach your bridge.</p>
+
+      <h3>3. Press the bridge button</h3>
+      <p>When Glow asks, press the big round button on top of your Hue Bridge. If Glow can't find the bridge, type its IP address instead.</p>
+    </section>
+
+    <footer>
+      <a href="https://github.com/thomasflensted/glow">GitHub</a>
+    </footer>
+  </main>
+</body>
+</html>
