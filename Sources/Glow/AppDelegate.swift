@@ -5,6 +5,7 @@ import SwiftUI
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let store = HomeStore()
+    private let navigation = Navigation()
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private var panel: StatusPanel?
     /// Reported by the content as it lays out, which first happens before the panel exists.
@@ -12,7 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var settling: Task<Void, Never>?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let content = NSHostingView(rootView: PopoverRoot(store: store) { [weak self] size in
+        let content = NSHostingView(rootView: PopoverRoot(store: store, navigation: navigation) { [weak self] size in
             self?.resize(to: size)
         })
         content.sizingOptions = []
@@ -68,6 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func closePanel() {
         panel?.orderOut(nil)
         statusItem.button?.highlight(false)
+        navigation.openRoomID = nil
     }
 
     /// The content reports its new size before it animates there: grow at once so nothing is clipped,

@@ -3,7 +3,7 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(HomeStore.self) private var store
-    @State private var openRoomID: String?
+    @Environment(Navigation.self) private var navigation
 
     var body: some View {
         VStack(spacing: 0) {
@@ -35,7 +35,7 @@ struct ContentView: View {
                     .controlSize(.small)
                     .padding(40)
             case .ready:
-                HomeView(openRoomID: $openRoomID)
+                HomeView(openRoomID: Bindable(navigation).openRoomID)
             case .unreachable(let reason):
                 UnreachableView(reason: reason)
             }
