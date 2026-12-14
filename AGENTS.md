@@ -52,6 +52,11 @@ nothing worth guarding. Often there is nothing to cut; then say so.
 - For other code, write a test where it checks behaviour that could break.
 - Prefer many small, fast unit tests to a few large, slow e2e tests.
 
+## Installing
+
+- After a change, you may always reinstall the app with `make install`,
+  without asking.
+
 ## Secrets
 
 - `.env*` and key files stay unread, masked or not: a multi-line key once
