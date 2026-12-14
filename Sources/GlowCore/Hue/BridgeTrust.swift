@@ -7,6 +7,7 @@ import Synchronization
 final class BridgeTrust: NSObject, URLSessionDelegate, Sendable {
     private let pinnedKeyHash: Data?
     private let seenKeyHash = Mutex<Data?>(nil)
+    private let rejectedKey = Mutex(false)
 
     init(pinnedKeyHash: Data?) {
         self.pinnedKeyHash = pinnedKeyHash
@@ -14,6 +15,20 @@ final class BridgeTrust: NSObject, URLSessionDelegate, Sendable {
 
     var observedKeyHash: Data? {
         seenKeyHash.withLock { $0 }
+    }
+
+    /// URLSession reports a refused challenge only as a cancelled request, so the trust says why.
+    var rejection: HueError? {
+        rejectedKey.withLock { $0 } ? .untrustedBridge : nil
+    }
+
+    func admits(keyHash hash: Data) -> Bool {
+        guard pinnedKeyHash == nil || pinnedKeyHash == hash else {
+            rejectedKey.withLock { $0 = true }
+            return false
+        }
+        seenKeyHash.withLock { $0 = hash }
+        return true
     }
 
     func urlSession(
@@ -24,8 +39,7 @@ final class BridgeTrust: NSObject, URLSessionDelegate, Sendable {
               let trust = challenge.protectionSpace.serverTrust,
               let hash = Self.publicKeyHash(of: trust)
         else { return (.performDefaultHandling, nil) }
-        guard pinnedKeyHash == nil || pinnedKeyHash == hash else { return (.cancelAuthenticationChallenge, nil) }
-        seenKeyHash.withLock { $0 = hash }
+        guard admits(keyHash: hash) else { return (.cancelAuthenticationChallenge, nil) }
         return (.useCredential, URLCredential(trust: trust))
     }
 

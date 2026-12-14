@@ -29,7 +29,9 @@ private final class Search: Sendable {
 
     func start(timeout: Duration) {
         browser.browseResultsChangedHandler = { [self] results, _ in
-            results.first.map { resolve($0.endpoint) }
+            if let result = results.first {
+                resolve(result.endpoint)
+            }
         }
         browser.start(queue: queue)
         queue.asyncAfter(deadline: .now() + .milliseconds(Int(timeout / .milliseconds(1)))) { [self] in

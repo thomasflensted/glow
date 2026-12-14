@@ -42,50 +42,40 @@ public final class HomeStore {
     }
 
     public func reconnect() {
-        client.map { connect($0.credentials) }
+        if let client {
+            connect(client.credentials)
+        }
     }
 
     public func set(_ change: LightChange, light id: String) {
         home.lights[id]?.apply(change.patch)
-        submit(change.patch, to: .light(id))
+        submit([BridgeCommand(patch: change.patch, target: .light(id))])
     }
 
     public func set(_ change: LightChange, room: Room) {
         for id in room.lightIDs {
             home.lights[id]?.apply(change.patch)
         }
-        if let group = room.groupID {
-            submit(change.patch, to: .group(group))
-        } else {
-            room.lightIDs.forEach { submit(change.patch, to: .light($0)) }
-        }
+        submit(BridgeCommand.sending(change.patch, toGroup: room.groupID, orLights: room.lightIDs))
     }
 
     public func setAllLights(on isOn: Bool) {
         let patch = LightChange.power(isOn).patch
-        for id in home.lights.keys {
+        let ids = Array(home.lights.keys)
+        for id in ids {
             home.lights[id]?.apply(patch)
         }
-        if let group = home.allLightsGroupID {
-            submit(patch, to: .group(group))
-        } else {
-            home.lights.keys.forEach { submit(patch, to: .light($0)) }
-        }
+        submit(BridgeCommand.sending(patch, toGroup: home.allLightsGroupID, orLights: ids))
     }
 
     public func setColor(_ choice: ColorChoice, room: Room) {
         let plan = RoomColorPlan(choice: choice, lights: home.lights(in: room))
         for id in room.lightIDs {
-            plan.patch(for: id).map { home.lights[id]?.apply($0) }
-        }
-        if let group = room.groupID, let shared = plan.shared {
-            submit(shared, to: .group(group))
-            plan.individual.forEach { submit($0.value, to: .light($0.key)) }
-        } else {
-            for id in room.lightIDs {
-                plan.patch(for: id).map { submit($0, to: .light(id)) }
+            if let patch = plan.patch(for: id) {
+                home.lights[id]?.apply(patch)
             }
         }
+        submit(plan.commands(group: room.groupID))
     }
 
     public func recall(_ scene: RoomScene) {
@@ -161,13 +151,15 @@ public final class HomeStore {
         events.forEach { home.apply($0) }
     }
 
-    private func submit(_ patch: StatePatch, to target: ControlTarget) {
-        throttle.submit(patch, to: target) { [weak self] merged in
-            guard let client = self?.client else { return }
-            do {
-                try await client.send(merged, to: target)
-            } catch {
-                try? await self?.reload(client)
+    private func submit(_ commands: [BridgeCommand]) {
+        for command in commands {
+            throttle.submit(command.patch, to: command.target) { [weak self] merged in
+                guard let client = self?.client else { return }
+                do {
+                    try await client.send(merged, to: command.target)
+                } catch {
+                    try? await self?.reload(client)
+                }
             }
         }
     }

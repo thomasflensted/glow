@@ -1,8 +1,3 @@
-public enum ColorChoice: Equatable, Sendable {
-    case white(mirek: Int)
-    case hue(Double)
-}
-
 /// One bar for every color a light can take: whites from warm to cool, then the hues,
 /// starting at azure so the coolest white blends into them.
 public struct ColorScale: Equatable, Sendable {
@@ -36,7 +31,7 @@ public struct ColorScale: Equatable, Sendable {
     }
 
     public func choice(at position: Double) -> ColorChoice {
-        let position = min(max(position, 0), 1)
+        let position = position.clamped(to: 0...1)
         if let whites, position < whitesEnd || !hasHues {
             return .white(mirek: whites.mirek(at: position / whitesEnd))
         }

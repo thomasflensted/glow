@@ -15,7 +15,7 @@ public struct Home: Codable, Equatable, Sendable {
     public func lights(in room: Room) -> [Light] {
         room.lightIDs
             .compactMap { lights[$0] }
-            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            .sorted(byName: \.name)
     }
 
     /// A room shows one scene at a time.

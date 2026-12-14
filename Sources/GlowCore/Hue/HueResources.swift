@@ -9,7 +9,18 @@ struct BridgeMessage: Decodable {
 
 struct ResourceRef: Decodable {
     let rid: String
-    let rtype: String
+    let rtype: ResourceType
+}
+
+enum ResourceType: String, Decodable {
+    case light, device, room, scene
+    case groupedLight = "grouped_light"
+    /// The bridge has many more types, which Glow has no use for.
+    case other
+
+    init(from decoder: any Decoder) throws {
+        self = ResourceType(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .other
+    }
 }
 
 struct Metadata: Decodable {

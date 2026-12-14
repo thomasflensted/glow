@@ -34,7 +34,7 @@ struct TrackSlider<Track: View>: View {
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { drag in
-                        let new = min(max((drag.location.x - knob / 2) / (geometry.size.width - knob), 0), 1)
+                        let new = ((drag.location.x - knob / 2) / (geometry.size.width - knob)).clamped(to: 0...1)
                         guard new != dragPosition else { return }
                         dragPosition = new
                         onChange(new)
@@ -49,8 +49,8 @@ struct TrackSlider<Track: View>: View {
         .accessibilityAdjustableAction { direction in
             let current = position ?? 0.5
             switch direction {
-            case .increment: onChange(min(current + 0.1, 1))
-            case .decrement: onChange(max(current - 0.1, 0))
+            case .increment: onChange((current + 0.1).clamped(to: 0...1))
+            case .decrement: onChange((current - 0.1).clamped(to: 0...1))
             @unknown default: break
             }
         }

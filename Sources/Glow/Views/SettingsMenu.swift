@@ -5,7 +5,13 @@ struct SettingsMenu: View {
 
     var body: some View {
         Menu {
-            Toggle("Open at Login", isOn: $opensAtLogin)
+            Toggle("Open at Login", isOn: Binding(
+                get: { opensAtLogin },
+                set: { enabled in
+                    LoginItem.setEnabled(enabled)
+                    opensAtLogin = LoginItem.isEnabled
+                }
+            ))
             Divider()
             Button("Quit Glow") { NSApplication.shared.terminate(nil) }
                 .keyboardShortcut("q")
@@ -20,8 +26,5 @@ struct SettingsMenu: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .accessibilityLabel("Settings")
-        .onChange(of: opensAtLogin) { _, enabled in
-            LoginItem.setEnabled(enabled)
-        }
     }
 }

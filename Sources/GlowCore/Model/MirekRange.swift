@@ -8,12 +8,11 @@ public struct MirekRange: Codable, Equatable, Sendable {
     }
 
     public func mirek(at position: Double) -> Int {
-        let clamped = min(max(position, 0), 1)
-        return Int((Double(warmest) - clamped * Double(warmest - coolest)).rounded())
+        Int((Double(warmest) - position.clamped(to: 0...1) * Double(warmest - coolest)).rounded())
     }
 
     public func position(of mirek: Int) -> Double {
         guard warmest != coolest else { return 0 }
-        return min(max(Double(warmest - mirek) / Double(warmest - coolest), 0), 1)
+        return (Double(warmest - mirek) / Double(warmest - coolest)).clamped(to: 0...1)
     }
 }

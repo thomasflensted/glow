@@ -46,7 +46,11 @@ public enum ColorMath {
             ? 99.4708025861 * log(t) - 161.1195681661
             : 288.1221695283 * pow(t - 60, -0.0755148492)
         let blue = t >= 66 ? 255 : t <= 19 ? 0 : 138.5177312231 * log(t - 10) - 305.0447927307
-        return RGB(red: unit(red / 255), green: unit(green / 255), blue: unit(blue / 255))
+        return RGB(
+            red: (red / 255).clamped(to: 0...1),
+            green: (green / 255).clamped(to: 0...1),
+            blue: (blue / 255).clamped(to: 0...1)
+        )
     }
 
     public static func rgb(hue: Double) -> RGB {
@@ -83,9 +87,5 @@ public enum ColorMath {
 
     private static func gamma(_ value: Double) -> Double {
         value <= 0.0031308 ? 12.92 * value : 1.055 * pow(value, 1 / 2.4) - 0.055
-    }
-
-    private static func unit(_ value: Double) -> Double {
-        min(max(value, 0), 1)
     }
 }

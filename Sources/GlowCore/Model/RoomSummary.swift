@@ -5,7 +5,7 @@ public struct RoomSummary: Equatable, Sendable {
     public let brightness: Double
     /// nil when every light is off.
     public let color: RGB?
-    /// The color the room's color bar shows: color bulbs lead, since white ones only follow along.
+    /// The color the room's color bar shows.
     public let referenceColor: LightColor?
 
     public init(lights: [Light]) {
@@ -16,8 +16,7 @@ public struct RoomSummary: Equatable, Sendable {
             ? 0
             : lightsOn.map { $0.brightness ?? 100 }.reduce(0, +) / Double(lightsOn.count)
         color = ColorMath.average(lightsOn.map(\.displayColor))
-        let candidates = (lightsOn.isEmpty ? lights : lightsOn).sorted { $0.supportsColor && !$1.supportsColor }
-        referenceColor = candidates.lazy.compactMap(\.color).first
+        referenceColor = (lightsOn.isEmpty ? lights : lightsOn).colorBulbsFirst().lazy.compactMap(\.color).first
     }
 
     public var isOn: Bool { onCount > 0 }

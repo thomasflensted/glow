@@ -23,7 +23,8 @@ struct HomeMappingTests {
             """)
         let devices: [DeviceResource] = try decode("""
             [
-              {"id": "dev-a", "metadata": {"name": "Floor lamp"}, "services": [{"rid": "a", "rtype": "light"}]},
+              {"id": "dev-a", "metadata": {"name": "Floor lamp"},
+               "services": [{"rid": "a", "rtype": "light"}, {"rid": "zc", "rtype": "zigbee_connectivity"}]},
               {"id": "dev-b", "metadata": {"name": "Desk"}, "services": [{"rid": "b", "rtype": "light"}]},
               {"id": "dev-c", "metadata": {"name": "Plug"}, "services": [{"rid": "c", "rtype": "light"}]}
             ]
@@ -250,16 +251,6 @@ struct BridgeDiscoveryTests {
 
 private func decode<Value: Decodable>(_ json: String) throws -> Value {
     try HueJSON.decoder.decode(Value.self, from: Data(json.utf8))
-}
-
-struct BridgeErrorTests {
-    @Test func aRejectedCertificateMeansTheBridgeChanged() {
-        #expect(bridgeError(URLError(.cancelled)) == .untrustedBridge)
-    }
-
-    @Test func otherErrorsPassThrough() {
-        #expect(bridgeError(URLError(.timedOut)) == nil)
-    }
 }
 
 private extension Room {

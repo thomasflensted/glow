@@ -15,17 +15,17 @@ extension Home {
                     id: room.id,
                     name: room.metadata.name,
                     archetype: room.metadata.archetype ?? "other",
-                    groupID: room.services.first { $0.rtype == "grouped_light" }?.rid,
+                    groupID: room.services.first { $0.rtype == .groupedLight }?.rid,
                     lightIDs: room.children
                         .flatMap { lightIDs(of: $0, devicesByID: devicesByID) }
                         .filter { mappedLights[$0] != nil },
                     scenes: (scenesByRoom[room.id] ?? [])
                         .map { RoomScene($0) }
-                        .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+                        .sorted(byName: \.name)
                 )
             }
             .filter { !$0.lightIDs.isEmpty }
-            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            .sorted(byName: \.name)
 
         let roomed = Set(mappedRooms.flatMap(\.lightIDs))
         let unroomed = mappedLights.keys.filter { !roomed.contains($0) }.sorted()
@@ -36,15 +36,15 @@ extension Home {
         self.init(
             lights: mappedLights,
             rooms: mappedRooms,
-            allLightsGroupID: bridgeHomes.first?.services.first { $0.rtype == "grouped_light" }?.rid
+            allLightsGroupID: bridgeHomes.first?.services.first { $0.rtype == .groupedLight }?.rid
         )
     }
 }
 
 private func lightIDs(of child: ResourceRef, devicesByID: [String: DeviceResource]) -> [String] {
     switch child.rtype {
-    case "light": [child.rid]
-    case "device": devicesByID[child.rid]?.services.filter { $0.rtype == "light" }.map(\.rid) ?? []
+    case .light: [child.rid]
+    case .device: devicesByID[child.rid]?.services.filter { $0.rtype == .light }.map(\.rid) ?? []
     default: []
     }
 }

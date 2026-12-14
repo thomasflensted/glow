@@ -33,7 +33,9 @@ struct LightRow: View {
 
             if let scale = light.colorScale {
                 ColorBar(scale: scale, color: light.color, label: "\(light.name) color") { choice in
-                    light.change(for: choice).map { store.set($0, light: light.id) }
+                    if let change = light.change(for: choice) {
+                        store.set(change, light: light.id)
+                    }
                 }
             }
         }

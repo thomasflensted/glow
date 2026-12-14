@@ -3,6 +3,7 @@ import Foundation
 public struct BridgeClient: Sendable {
     public let credentials: Credentials
     private let baseURL: URL
+    private let trust: BridgeTrust
     private let session: URLSession
 
     public init(credentials: Credentials) throws {
@@ -10,11 +11,8 @@ public struct BridgeClient: Sendable {
         baseURL = try bridgeURL(host: credentials.host)
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 5
-        session = URLSession(
-            configuration: configuration,
-            delegate: BridgeTrust(pinnedKeyHash: credentials.publicKeyHash),
-            delegateQueue: nil
-        )
+        trust = BridgeTrust(pinnedKeyHash: credentials.publicKeyHash)
+        session = URLSession(configuration: configuration, delegate: trust, delegateQueue: nil)
     }
 
     public func fetchHome() async throws -> Home {
@@ -62,7 +60,7 @@ public struct BridgeClient: Sendable {
         do {
             (data, _) = try await session.data(for: request)
         } catch {
-            throw bridgeError(error) ?? error
+            throw trust.rejection ?? error
         }
         let list = try HueJSON.decoder.decode(ResourceList<Item>.self, from: data)
         if let error = list.errors.first { throw HueError.bridge(error.description) }
