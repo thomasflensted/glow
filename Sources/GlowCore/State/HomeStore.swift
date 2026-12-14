@@ -41,7 +41,7 @@ public final class HomeStore {
         phase = .needsPairing
     }
 
-    public func retry() {
+    public func reconnect() {
         client.map { connect($0.credentials) }
     }
 

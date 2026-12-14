@@ -24,6 +24,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem.button?.action = #selector(togglePanel)
         trackStatusIcon()
         closePanelOnEscape()
+        // Sleep keeps the event stream's connection alive, but the events sent while asleep are lost.
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(didWake), name: NSWorkspace.didWakeNotification, object: nil
+        )
         // At launch the icon only gets its place in the menu bar after the panel may already be showing.
         NotificationCenter.default.addObserver(
             self, selector: #selector(iconMoved), name: NSWindow.didMoveNotification, object: statusItem.button?.window
@@ -55,6 +59,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func iconMoved() {
         place()
+    }
+
+    @objc private func didWake() {
+        store.reconnect()
     }
 
     private func closePanel() {

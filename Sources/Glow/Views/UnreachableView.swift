@@ -9,7 +9,7 @@ struct UnreachableView: View {
         MessageView(symbol: "wifi.exclamationmark", title: "Can't reach your bridge", detail: reason) {
             HStack {
                 Button("Pair Again") { store.unpair() }
-                Button("Try Again") { store.retry() }
+                Button("Try Again") { store.reconnect() }
                     .buttonStyle(.glassProminent)
             }
         }
