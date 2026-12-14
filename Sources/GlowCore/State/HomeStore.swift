@@ -88,6 +88,18 @@ public final class HomeStore {
         }
     }
 
+    public func recall(_ scene: RoomScene) {
+        home.activate(scene: scene.id)
+        guard let client else { return }
+        Task {
+            do {
+                try await client.recall(scene: scene.id)
+            } catch {
+                try? await reload(client)
+            }
+        }
+    }
+
     private func connect(_ credentials: Credentials) {
         connection?.cancel()
         do {

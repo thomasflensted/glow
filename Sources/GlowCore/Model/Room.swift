@@ -6,6 +6,7 @@ public struct Room: Identifiable, Codable, Equatable, Sendable {
     /// The bridge's group for the whole room; nil for lights that belong to no room.
     public var groupID: String?
     public var lightIDs: [String]
+    public var scenes: [RoomScene]
 
     /// A room with one light already shows everything that light offers.
     public var opensToShowLights: Bool {

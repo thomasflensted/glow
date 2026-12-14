@@ -49,7 +49,7 @@ struct RoomSummaryTests {
 
 struct RoomTests {
     @Test func onlyRoomsWithSeveralLightsOpen() {
-        #expect(Room(id: "r", name: "Hall", archetype: "hallway", groupID: nil, lightIDs: ["a", "b"]).opensToShowLights)
-        #expect(!Room(id: "r", name: "Hall", archetype: "hallway", groupID: nil, lightIDs: ["a"]).opensToShowLights)
+        #expect(Room(id: "r", name: "Hall", archetype: "hallway", groupID: nil, lightIDs: ["a", "b"], scenes: []).opensToShowLights)
+        #expect(!Room(id: "r", name: "Hall", archetype: "hallway", groupID: nil, lightIDs: ["a"], scenes: []).opensToShowLights)
     }
 }

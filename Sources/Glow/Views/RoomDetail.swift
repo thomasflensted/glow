@@ -58,6 +58,11 @@ struct RoomDetail: View {
                 }
             }
 
+            if !room.scenes.isEmpty {
+                SceneRow(scenes: room.scenes) { store.recall($0) }
+                    .padding(.top, 8)
+            }
+
             if room.opensToShowLights {
                 Button {
                     withAnimation(Motion.resize) { showsLights.toggle() }

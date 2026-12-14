@@ -40,7 +40,45 @@ struct HomeMappingTests {
         let bridgeHomes: [BridgeHomeResource] = try decode("""
             [{"id": "bh", "services": [{"rid": "g-all", "rtype": "grouped_light"}]}]
             """)
-        home = Home(lights: lights, devices: devices, rooms: rooms, bridgeHomes: bridgeHomes)
+        let scenes: [SceneResource] = try decode("""
+            [
+              {"id": "s1", "metadata": {"name": "Relax"}, "group": {"rid": "r1", "rtype": "room"},
+               "status": {"active": "inactive"},
+               "actions": [{"target": {"rid": "a", "rtype": "light"}, "action": {"on": {"on": false}}}]},
+              {"id": "s2", "metadata": {"name": "Bright"}, "group": {"rid": "r1", "rtype": "room"},
+               "status": {"active": "static"},
+               "actions": [
+                 {"target": {"rid": "a", "rtype": "light"},
+                  "action": {"on": {"on": true}, "color_temperature": {"mirek": 250}}},
+                 {"target": {"rid": "b", "rtype": "light"},
+                  "action": {"on": {"on": true}, "color": {"xy": {"x": 0.2, "y": 0.1}}}},
+                 {"target": {"rid": "c", "rtype": "light"}, "action": {"on": {"on": true}}}
+               ]},
+              {"id": "s3", "metadata": {"name": "Focus"}, "group": {"rid": "r2", "rtype": "room"},
+               "status": {"active": "inactive"}, "actions": []}
+            ]
+            """)
+        home = Home(lights: lights, devices: devices, rooms: rooms, bridgeHomes: bridgeHomes, scenes: scenes)
+    }
+
+    @Test func roomsListTheirScenesByName() {
+        #expect(home.rooms[0].scenes.map(\.name) == ["Bright", "Relax"])
+        #expect(home.rooms[1].scenes.map(\.name) == ["Focus"])
+    }
+
+    @Test func aSceneKeepsTheColorsOfTheLightsItTurnsOn() {
+        #expect(home.rooms[0].scenes[0].colors == [
+            .temperature(mirek: 250), .xy(XY(x: 0.2, y: 0.1)), .temperature(mirek: Light.warmWhiteMirek),
+        ])
+    }
+
+    @Test func aSceneThatTurnsEverythingOffHasNoColor() {
+        #expect(home.rooms[0].scenes[1].colors.isEmpty)
+        #expect(home.rooms[0].scenes[1].displayColor == nil)
+    }
+
+    @Test func aSceneTheBridgeReportsAsShowingIsActive() {
+        #expect(home.rooms[0].scenes.map(\.isActive) == [true, false])
     }
 
     @Test func lightsAreNamedAfterTheirDevice() {
@@ -121,8 +159,35 @@ struct HueEventTests {
         #expect(home.lights["a"]?.color == .temperature(mirek: 300))
     }
 
+    @Test func sceneStatusUpdatesChangeWhichSceneIsActive() throws {
+        var home = Home(lights: [:], rooms: [.fixture(scenes: [
+            RoomScene(id: "s1", name: "Relax", isActive: true, colors: []),
+            RoomScene(id: "s2", name: "Bright", isActive: false, colors: []),
+        ])])
+        let events: [HueEvent] = try decode("""
+            [{"type": "update", "data": [
+              {"id": "s1", "type": "scene", "status": {"active": "inactive"}},
+              {"id": "s2", "type": "scene", "status": {"active": "dynamic_palette"}}
+            ]}]
+            """)
+        events.forEach { home.apply($0) }
+        #expect(home.rooms[0].scenes.map(\.isActive) == [false, true])
+    }
+
+    @Test func activatingASceneDeactivatesTheRestOfTheRoom() {
+        var home = Home(lights: [:], rooms: [.fixture(scenes: [
+            RoomScene(id: "s1", name: "Relax", isActive: true, colors: []),
+            RoomScene(id: "s2", name: "Bright", isActive: false, colors: []),
+        ])])
+        home.activate(scene: "s2")
+        #expect(home.rooms[0].scenes.map(\.isActive) == [false, true])
+    }
+
     @Test(arguments: [
         (#"{"type": "update", "data": [{"id": "a", "type": "light"}]}"#, false),
+        (#"{"type": "update", "data": [{"id": "s", "type": "scene", "status": {"active": "static"}}]}"#, false),
+        (#"{"type": "update", "data": [{"id": "s", "type": "scene", "metadata": {"name": "Cosy"}}]}"#, true),
+        (#"{"type": "add", "data": [{"id": "s", "type": "scene"}]}"#, true),
         (#"{"type": "update", "data": [{"id": "r", "type": "room"}]}"#, true),
         (#"{"type": "update", "data": [{"id": "d", "type": "device"}]}"#, true),
         (#"{"type": "add", "data": [{"id": "a", "type": "light"}]}"#, true),
@@ -142,6 +207,11 @@ struct LightStateBodyTests {
     @Test func colorsAreEncodedForTheBridge() throws {
         #expect(try encoded(StatePatch(color: .xy(XY(x: 0.5, y: 0.25)))) == #"{"color":{"xy":{"x":0.5,"y":0.25}}}"#)
         #expect(try encoded(StatePatch(color: .temperature(mirek: 300))) == #"{"color_temperature":{"mirek":300}}"#)
+    }
+
+    @Test func recallingASceneIsEncodedForTheBridge() throws {
+        let body = String(decoding: try HueJSON.encoder.encode(SceneRecallBody()), as: UTF8.self)
+        #expect(body == #"{"recall":{"action":"active"}}"#)
     }
 
     private func encoded(_ patch: StatePatch) throws -> String {
@@ -189,5 +259,11 @@ struct BridgeErrorTests {
 
     @Test func otherErrorsPassThrough() {
         #expect(bridgeError(URLError(.timedOut)) == nil)
+    }
+}
+
+private extension Room {
+    static func fixture(scenes: [RoomScene]) -> Room {
+        Room(id: "r", name: "Room", archetype: "other", groupID: "g", lightIDs: [], scenes: scenes)
     }
 }

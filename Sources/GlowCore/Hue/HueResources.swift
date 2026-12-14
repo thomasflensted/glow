@@ -59,6 +59,41 @@ struct DeviceResource: Decodable {
     let services: [ResourceRef]
 }
 
+struct SceneResource: Decodable {
+    let id: String
+    let metadata: Metadata
+    let group: ResourceRef
+    let status: SceneStatus?
+    let actions: [SceneAction]
+}
+
+struct SceneAction: Decodable {
+    let action: SceneLightState
+}
+
+struct SceneLightState: Decodable {
+    let on: OnState?
+    let color: ColorState?
+    let colorTemperature: ColorTemperatureState?
+
+    /// nil when the scene turns the light off. Scenes leave out mirek_valid, and lights given neither color glow warm white.
+    var lightColor: LightColor? {
+        guard on?.on != false else { return nil }
+        return colorTemperature?.mirek.map(LightColor.temperature)
+            ?? color?.xy.map(LightColor.xy)
+            ?? .temperature(mirek: Light.warmWhiteMirek)
+    }
+}
+
+struct SceneStatus: Decodable {
+    /// "inactive", "static" or "dynamic_palette".
+    let active: String
+
+    var isActive: Bool {
+        active != "inactive"
+    }
+}
+
 struct RoomResource: Decodable {
     let id: String
     let metadata: Metadata

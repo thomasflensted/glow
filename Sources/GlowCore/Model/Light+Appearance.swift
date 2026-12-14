@@ -3,11 +3,7 @@ extension Light {
     static let warmWhiteMirek = 366
 
     public var displayColor: RGB {
-        switch color {
-        case .xy(let xy): ColorMath.rgb(xy)
-        case .temperature(let mirek): ColorMath.rgb(mirek: mirek)
-        case nil: ColorMath.rgb(mirek: Self.warmWhiteMirek)
-        }
+        (color ?? .temperature(mirek: Self.warmWhiteMirek)).rgb
     }
 
     public var colorScale: ColorScale? {

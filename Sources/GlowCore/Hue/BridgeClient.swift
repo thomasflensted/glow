@@ -22,13 +22,21 @@ public struct BridgeClient: Sendable {
         async let devices: [DeviceResource] = load(request("clip/v2/resource/device"))
         async let rooms: [RoomResource] = load(request("clip/v2/resource/room"))
         async let bridgeHomes: [BridgeHomeResource] = load(request("clip/v2/resource/bridge_home"))
-        return try await Home(lights: lights, devices: devices, rooms: rooms, bridgeHomes: bridgeHomes)
+        async let scenes: [SceneResource] = load(request("clip/v2/resource/scene"))
+        return try await Home(lights: lights, devices: devices, rooms: rooms, bridgeHomes: bridgeHomes, scenes: scenes)
     }
 
     public func send(_ patch: StatePatch, to target: ControlTarget) async throws {
         var request = request(target.path)
         request.httpMethod = "PUT"
         request.httpBody = try HueJSON.encoder.encode(LightStateBody(patch))
+        let _: [ResourceRef] = try await load(request)
+    }
+
+    public func recall(scene id: String) async throws {
+        var request = request("clip/v2/resource/scene/\(id)")
+        request.httpMethod = "PUT"
+        request.httpBody = try HueJSON.encoder.encode(SceneRecallBody())
         let _: [ResourceRef] = try await load(request)
     }
 
