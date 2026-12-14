@@ -79,16 +79,21 @@
     <section class="install" id="install">
       <h2>Install</h2>
       <p>Glow needs macOS 26 or later and a Philips Hue Bridge on the same network as your Mac.</p>
-      <a class="button" href="https://github.com/thomasflensted/glow">Get Glow on GitHub</a>
+      <a class="button" href="https://github.com/thomasflensted/glow/releases/latest/download/Glow.zip">Download Glow</a>
 
-      <h3>1. Build it</h3>
-      <p>With Xcode installed, open Terminal and run <code>git clone https://github.com/thomasflensted/glow.git</code>, then <code>cd glow</code> and <code>make install</code>. Glow lands in your Applications folder and opens.</p>
+      <h3>1. Install it</h3>
+      <p>Unzip the download and drag Glow into your Applications folder.</p>
 
-      <h3>2. Allow local network access</h3>
+      <h3>2. Open it the first time</h3>
+      <p>Glow isn't notarized by Apple, so macOS stops it the first time. Open System Settings, go to Privacy &amp; Security, scroll down and click Open Anyway next to Glow. You only do this once.</p>
+
+      <h3>3. Allow local network access</h3>
       <p>macOS asks whether Glow may find devices on your local network. Click Allow, so it can reach your bridge.</p>
 
-      <h3>3. Press the bridge button</h3>
+      <h3>4. Press the bridge button</h3>
       <p>When Glow asks, press the big round button on top of your Hue Bridge. If Glow can't find the bridge, type its IP address instead.</p>
+
+      <p>Rather build it yourself? Install Apple's command line tools with <code>xcode-select --install</code>, then run <code>git clone https://github.com/thomasflensted/glow.git</code>, <code>cd glow</code> and <code>make install</code>.</p>
     </section>
 
     <footer>
