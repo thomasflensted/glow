@@ -16,6 +16,11 @@ final class StatusPanel: NSPanel {
         )
         let canvas = TopPinnedView()
         canvas.addSubview(content)
+        // The window's shadow follows everything drawn in it, and the glass also draws faintly outside its shape.
+        canvas.wantsLayer = true
+        canvas.layer?.cornerRadius = PanelShape.cornerRadius
+        canvas.layer?.cornerCurve = .continuous
+        canvas.layer?.masksToBounds = true
         contentView = canvas
         isFloatingPanel = true
         level = .statusBar
