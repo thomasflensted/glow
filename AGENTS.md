@@ -42,7 +42,9 @@ nothing worth guarding. Often there is nothing to cut; then say so.
   types (`any`, `Any`, `AnyObject`, `object`), and no casts or type
   assertions (`as`, `as!`, `as?`, `<T>value`, `cast()`). Name the real type,
   or a protocol or interface that says what the code needs, so the compiler
-  proves the types instead of being told.
+  proves the types instead of being told. The one exception is a C API that
+  only takes untyped values, such as the Keychain: bridge with `as` in a single
+  file that wraps it, and nowhere else.
 
 ## Testing
 

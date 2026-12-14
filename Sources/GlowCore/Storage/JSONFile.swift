@@ -1,6 +1,6 @@
 import Foundation
 
-struct JSONFile<Value: Codable>: Sendable {
+struct JSONFile<Value: Codable>: ValueStorage, Sendable {
     private let url: URL
 
     init(name: String) {

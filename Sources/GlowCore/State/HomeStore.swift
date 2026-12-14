@@ -16,26 +16,27 @@ public final class HomeStore {
     @ObservationIgnored private var client: BridgeClient?
     @ObservationIgnored private var connection: Task<Void, Never>?
     @ObservationIgnored private let throttle = Throttle()
-    @ObservationIgnored private let credentialsFile = JSONFile<Credentials>(name: "bridge")
+    @ObservationIgnored private let credentialsStore = KeychainItem<Credentials>(account: "bridge")
     @ObservationIgnored private let homeCache = JSONFile<Home>(name: "home")
 
     public init() {
         home = homeCache.load() ?? .empty
         phase = .needsPairing
-        if let credentials = credentialsFile.load() {
+        moveCredentials(from: JSONFile<Credentials>(name: "bridge"), to: credentialsStore)
+        if let credentials = credentialsStore.load() {
             connect(credentials)
         }
     }
 
     public func pair(_ credentials: Credentials) {
-        credentialsFile.save(credentials)
+        credentialsStore.save(credentials)
         connect(credentials)
     }
 
     public func unpair() {
         connection?.cancel()
         client = nil
-        credentialsFile.delete()
+        credentialsStore.delete()
         homeCache.delete()
         home = .empty
         phase = .needsPairing
@@ -108,7 +109,7 @@ public final class HomeStore {
             do {
                 try await reload(client)
                 if client.credentials != initialClient.credentials {
-                    credentialsFile.save(client.credentials)
+                    credentialsStore.save(client.credentials)
                     self.client = client
                 }
             } catch {
