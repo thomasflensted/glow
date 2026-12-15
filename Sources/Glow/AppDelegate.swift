@@ -1,5 +1,6 @@
 import AppKit
 import GlowCore
+import GlowUI
 import SwiftUI
 
 @MainActor

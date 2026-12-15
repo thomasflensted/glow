@@ -1,26 +1,35 @@
 import SwiftUI
 
-/// A thin track with a knob. The track is inset by half a knob, so the knob's center spans it exactly.
+/// A thin track with a knob that travels within it. The track draws what it shows where the knob centers.
 struct TrackSlider<Track: View>: View {
     /// 0–1, or nil to hide the knob.
     let position: Double?
     let label: String
     let valueDescription: String
     let onChange: (Double) -> Void
-    @ViewBuilder let track: (_ shownPosition: Double?) -> Track
+    /// Given the shown position, and where a position puts the knob's center as a fraction of the track's width.
+    @ViewBuilder let track: (_ shownPosition: Double?, _ knobCenter: @escaping (Double) -> Double) -> Track
 
     @State private var dragPosition: Double?
 
+    #if os(iOS)
+    /// Fingers need about 44 points to hit a control.
+    private let knob: CGFloat = 28
+    private let height: CGFloat = 44
+    private let trackHeight: CGFloat = 8
+    #else
     private let knob: CGFloat = 16
+    private let height: CGFloat = 20
+    private let trackHeight: CGFloat = 6
+    #endif
 
     var body: some View {
         GeometryReader { geometry in
             let shown = dragPosition ?? position
             ZStack(alignment: .leading) {
-                track(shown)
-                    .frame(height: 6)
+                track(shown) { knobCenter(at: $0, knob: knob, width: geometry.size.width) }
+                    .frame(height: trackHeight)
                     .clipShape(.capsule)
-                    .padding(.horizontal, knob / 2)
                 if let shown {
                     Circle()
                         .fill(.white)
@@ -42,7 +51,7 @@ struct TrackSlider<Track: View>: View {
                     .onEnded { _ in dragPosition = nil }
             )
         }
-        .frame(height: 20)
+        .frame(height: height)
         .accessibilityElement()
         .accessibilityLabel(label)
         .accessibilityValue(valueDescription)

@@ -1,7 +1,7 @@
 import GlowCore
 import SwiftUI
 
-struct PairingView: View {
+public struct PairingView: View {
     private struct Attempt: Equatable {
         let host: String?
         let id = UUID()
@@ -12,7 +12,9 @@ struct PairingView: View {
     @State private var attempt = Attempt(host: nil)
     @State private var manualHost = ""
 
-    var body: some View {
+    public init() {}
+
+    public var body: some View {
         Group {
             switch flow.step {
             case .searching:
@@ -42,7 +44,8 @@ struct PairingView: View {
                             .disabled(manualHost.isEmpty)
                     }
                     Button("Search Again") { attempt = Attempt(host: nil) }
-                        .buttonStyle(.link)
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.tint)
                 }
             case .failed(let reason):
                 MessageView(symbol: "exclamationmark.triangle", title: "Couldn't connect", detail: reason) {

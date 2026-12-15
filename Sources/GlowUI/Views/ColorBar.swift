@@ -13,9 +13,9 @@ struct ColorBar: View {
             label: label,
             valueDescription: color == nil ? "Not set" : "Set",
             onChange: { onChange(scale.choice(at: $0)) }
-        ) { _ in
+        ) { _, knobCenter in
             LinearGradient(
-                stops: scale.stops.map { Gradient.Stop(color: Color($0.color), location: $0.location) },
+                stops: scale.stops.map { Gradient.Stop(color: Color($0.color), location: knobCenter($0.location)) },
                 startPoint: .leading,
                 endPoint: .trailing
             )

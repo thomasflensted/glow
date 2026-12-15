@@ -1,8 +1,8 @@
 import SwiftUI
 
-enum Motion {
+public enum Motion {
     /// For changes that resize the panel.
-    static let resize = Animation.snappy(duration: 0.2)
+    public static let resize = Animation.snappy(duration: 0.2)
     /// How long `resize` takes to come to rest, which is longer than its nominal duration.
-    static let resizeSettleTime = Duration.milliseconds(350)
+    public static let resizeSettleTime = Duration.milliseconds(350)
 }

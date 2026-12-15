@@ -1,12 +1,17 @@
 import GlowCore
 import SwiftUI
 
-struct RoomTile: View {
+public struct RoomTile: View {
     let room: Room
     let onOpen: () -> Void
     @Environment(HomeStore.self) private var store
 
-    var body: some View {
+    public init(room: Room, onOpen: @escaping () -> Void) {
+        self.room = room
+        self.onOpen = onOpen
+    }
+
+    public var body: some View {
         let summary = RoomSummary(lights: store.home.lights(in: room))
 
         Button(action: onOpen) {

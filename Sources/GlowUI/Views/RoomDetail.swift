@@ -1,29 +1,37 @@
 import GlowCore
 import SwiftUI
 
-struct RoomDetail: View {
+public struct RoomDetail: View {
     let room: Room
-    let onClose: () -> Void
+    /// nil where the surrounding navigation has its own way back.
+    let onClose: (() -> Void)?
     @Environment(HomeStore.self) private var store
     @State private var showsLights = false
 
-    var body: some View {
+    public init(room: Room, onClose: (() -> Void)? = nil) {
+        self.room = room
+        self.onClose = onClose
+    }
+
+    public var body: some View {
         let lights = store.home.lights(in: room)
         let summary = RoomSummary(lights: lights)
 
         VStack(spacing: 6) {
             HStack(spacing: 10) {
-                Button(action: onClose) {
-                    Image(systemName: "chevron.left")
-                        .font(.body.weight(.semibold))
-                        .frame(width: 28, height: 32)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.borderless)
-                .padding(.leading, -6)
-                .accessibilityLabel("Back")
+                if let onClose {
+                    Button(action: onClose) {
+                        Image(systemName: "chevron.left")
+                            .font(.body.weight(.semibold))
+                            .frame(width: 28, height: 32)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.borderless)
+                    .padding(.leading, -6)
+                    .accessibilityLabel("Back")
                     .keyboardShortcut(.leftArrow, modifiers: .command)
                     .help("All rooms")
+                }
 
                 HStack(spacing: 10) {
                     LightOrb(color: summary.color, symbol: room.symbolName, size: 32)

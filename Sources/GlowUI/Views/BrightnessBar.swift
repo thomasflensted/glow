@@ -15,13 +15,13 @@ struct BrightnessBar: View {
             label: label,
             valueDescription: "\(Int(value.rounded())) percent",
             onChange: { onChange(($0 * 100).rounded()) }
-        ) { shown in
+        ) { shown, knobCenter in
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
                     Rectangle().fill(.fill.tertiary)
                     Rectangle()
                         .fill(tint.map { Color($0) } ?? .secondary)
-                        .frame(width: geometry.size.width * (shown ?? 0))
+                        .frame(width: geometry.size.width * (shown.map(knobCenter) ?? 0))
                 }
             }
         }

@@ -1,11 +1,15 @@
 import GlowCore
 import SwiftUI
 
-struct UnreachableView: View {
+public struct UnreachableView: View {
     let reason: String
     @Environment(HomeStore.self) private var store
 
-    var body: some View {
+    public init(reason: String) {
+        self.reason = reason
+    }
+
+    public var body: some View {
         MessageView(symbol: "wifi.exclamationmark", title: "Can't reach your bridge", detail: reason) {
             HStack {
                 Button("Pair Again") { store.unpair() }
