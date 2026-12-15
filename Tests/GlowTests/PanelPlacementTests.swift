@@ -1,6 +1,6 @@
 import CoreGraphics
 import Testing
-@testable import GlowCore
+@testable import Glow
 
 struct PanelPlacementTests {
     let screen = CGRect(x: 0, y: 0, width: 1512, height: 944)

@@ -2,7 +2,7 @@ import Foundation
 import Security
 
 /// The Security API only takes untyped CF dictionaries, so this file bridges with `as`.
-/// The item goes in the login keychain: the data protection keychain needs entitlements ad-hoc signed builds can't have.
+/// On macOS the item goes in the login keychain: the data protection keychain needs entitlements ad-hoc signed builds can't have.
 struct KeychainItem<Value: Codable>: ValueStorage, Sendable {
     private let account: String
 
